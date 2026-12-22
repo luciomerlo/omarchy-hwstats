@@ -5,6 +5,7 @@ import qs.Commons as Commons
 Item {
   id: body
   property var s: ({})
+  property int maxRpm: 0
 
   width: implicitWidth
   implicitWidth: col.implicitWidth
@@ -22,6 +23,10 @@ Item {
     return a + "/" + b
   }
   function dot(k) { return s[k] === "on" ? "●" : "○" }
+  function maxLabel() {
+    if (maxRpm > 0) return " · máx " + maxRpm
+    return " · máx " + (has("fan_max") ? s.fan_max : "Unknown")
+  }
 
   component StatText: Text {
     textFormat: Text.PlainText
@@ -68,6 +73,6 @@ Item {
       StatText { text: body.cell("dgpu_mhz", " MHz") }
     }
 
-    StatText { text: "󰘐 Fans  " + body.fans() + " RPM" + (body.has("fan_max") ? " · máx " + body.s.fan_max : "") }
+    StatText { text: "󰘐 Fans  " + body.fans() + " RPM" + body.maxLabel() }
   }
 }

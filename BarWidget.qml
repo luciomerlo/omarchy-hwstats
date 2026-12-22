@@ -61,6 +61,7 @@ BarWidget {
       id: body
       width: parent.width
       s: root.s
+      maxRpm: Number(root.setting("maxRpm", 0))
     }
   }
 

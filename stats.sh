@@ -7,7 +7,13 @@ fanmax=${2:-${MAX_RPM:-}}
 gpu=$(grep -l 0x10de /sys/bus/pci/devices/*/vendor 2>/dev/null | head -1 | xargs -r dirname)
 igpu=$(grep -lE '0x(8086|1002)' /sys/bus/pci/devices/*/vendor 2>/dev/null | while read -r v; do d=$(dirname "$v"); case $(cat "$d/class") in 0x03*) echo "$d"; break;; esac; done)
 lhw=$(grep -l legion_hwmon /sys/class/hwmon/hwmon*/name 2>/dev/null | head -1 | xargs -r dirname)
-[ -z "$fanmax" ] && fanmax=$(cat "$lhw/fan1_max" 2>/dev/null || echo -)
+if [ -z "$fanmax" ]; then
+  fanmax=$(cat "$lhw/fan1_max" 2>/dev/null || echo -)
+  # legion_hwmon devuelve 10000 (su MAX_RPM de relleno) cuando el firmware no
+  # expone un máximo real para el modo actual; también descartamos lecturas
+  # vacías, no numéricas o en cero. "-" = desconocido.
+  case "$fanmax" in ''|*[!0-9]*|0|10000) fanmax=- ;; esac
+fi
 ctemp=$(grep -l coretemp /sys/class/hwmon/hwmon*/name 2>/dev/null | head -1 | xargs -r dirname)
 read -r _ u n s i w x y z _ < /proc/stat; pt=$((u+n+s+i+w+x+y+z)); pi=$((i+w))
 EJ=/sys/class/powercap/intel-rapl:0/energy_uj; pe=$(cat $EJ 2>/dev/null); pn=$(date +%s%N)

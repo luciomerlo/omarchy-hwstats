@@ -10,7 +10,7 @@ An Omarchy bar widget that shows CPU and GPU temperatures at a glance, with a po
 - CPU temperature, frequency, load and package power (Intel RAPL when available).
 - dGPU temperature, clocks, power and utilization via `nvidia-smi`, with a firmware-sensor fallback.
 - iGPU state, temperature and frequency when the hardware exposes them.
-- Fan speed from Lenovo Legion `legion_hwmon` when present.
+- Fan speed from Lenovo Legion `legion_hwmon` when present; the fan maximum is only shown when it is actually known, otherwise `Unknown`.
 - Every value degrades to `–` when its sensor is missing, so it runs on any machine.
 - Right click opens `btop`.
 
@@ -33,7 +33,9 @@ Optional settings on the widget entry in `~/.config/omarchy/shell.json`:
 ```
 
 - `interval` – refresh interval in seconds (default `2`).
-- `maxRpm` – maximum fan RPM shown in the popup (default: the value reported by hwmon).
+- `maxRpm` – maximum fan RPM shown in the popup. When set it always wins and is displayed as-is. When unset, the value reported by hwmon is used, and `Unknown` is shown if that value is missing, zero or a placeholder.
+
+Some drivers report a placeholder instead of a real maximum: Lenovo `legion_hwmon`, for example, returns `10000` when the firmware does not expose the fan maximum for the current power mode (it is the driver's built-in fallback). Values like that are discarded rather than shown as a real limit, so set `maxRpm` if you want a concrete number on such machines.
 
 ## Dependencies
 
