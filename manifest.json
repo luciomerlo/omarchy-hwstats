@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "luciomerlo.hwstats",
   "name": "HW Stats",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Luciano Merlo",
   "license": "MIT",
   "description": "CPU and GPU temperatures in the bar, with a popup grid of temperatures, clocks and power for CPU, iGPU and dGPU, plus fan speed.",
