@@ -10,7 +10,11 @@ BarWidget {
 
   property var s: ({})
   property bool popupOpen: false
+  readonly property alias opened: root.popupOpen
 
+  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
+  function open() { popupOpen = true }
   function close() { popupOpen = false }
 
   implicitWidth: button.implicitWidth
@@ -41,7 +45,7 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     text: root.tempText("cpu_temp") + " " + root.tempText(root.gpuTempKey())
-    tooltipText: "CPU " + root.val("cpu_temp") + " °C · GPU " + root.val(root.gpuTempKey()) + " °C"
+    tooltipText: strings.t("tooltip").arg(root.val("cpu_temp")).arg(root.val(root.gpuTempKey()))
     onPressed: function(b) {
       if (b === Qt.RightButton) root.bar.run("omarchy-launch-or-focus-tui btop")
       else root.popupOpen = !root.popupOpen

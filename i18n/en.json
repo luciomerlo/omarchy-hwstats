@@ -1,0 +1,11 @@
+{
+  "tooltip": "CPU %1 °C · GPU %2 °C",
+  "temp": "Temp",
+  "watt": "Watt",
+  "freq": "Freq",
+  "use": "Use",
+  "fans": "Fans",
+  "max": "max",
+  "unknown": "Unknown",
+  "na": "n/a"
+}

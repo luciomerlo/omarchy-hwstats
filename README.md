@@ -1,52 +1,75 @@
 # HW Stats
 
-An Omarchy bar widget that shows CPU and GPU temperatures at a glance, with a popup grid for the details.
+Bar widget for the [Omarchy](https://omarchy.org) shell: CPU and GPU temperatures
+in the bar, and a popup with a grid of temperatures, power, clocks and usage for
+CPU, iGPU and dGPU, plus fan speed.
 
-- **Bar:** only the two temperatures, CPU first, then GPU: `67° 58°`.
-- **Popup (click):** three columns (CPU, iGPU, dGPU) with temperature, power and frequency, plus one shared fan-speed line.
+```
+CPU 61° GPU 55°        ← bar
+```
 
-## Features
+Click the widget for the popup, right click to open `btop`.
 
-- CPU temperature, frequency, load and package power (Intel RAPL when available).
-- dGPU temperature, clocks, power and utilization via `nvidia-smi`, with a firmware-sensor fallback.
-- iGPU state, temperature and frequency when the hardware exposes them.
-- Fan speed from Lenovo Legion `legion_hwmon` when present; the fan maximum is only shown when it is actually known, otherwise `Unknown`.
-- Every value degrades to `–` when its sensor is missing, so it runs on any machine.
-- Right click opens `btop`.
+Works on any brand (Lenovo, Dell, HP, ASUS, Acer, MSI, Framework, desktops…):
+everything is read from the kernel's `hwmon`, RAPL and DRM interfaces, with
+`nvidia-smi` used for NVIDIA GPUs when it is installed.
 
-## Installation
+## Popup
 
-From the Omarchy plugin marketplace, or directly from git:
+|      | CPU | iGPU | dGPU |
+| ---- | --- | ---- | ---- |
+| Temp | °C  | °C   | °C   |
+| Watt | W   | W    | W    |
+| Freq | GHz | MHz  | MHz  |
+| Use  | %   | %    | %    |
+
+Plus a fan line: current RPM and the maximum RPM the firmware reports (or the
+`maxRpm` setting).
+
+## Requirements
+
+- Omarchy (Quickshell shell) with the `qs.Commons` and `qs.Ui` modules.
+- CPU temperature: `coretemp` (Intel), `k10temp`/`zenpower` (AMD) or
+  `cpu_thermal` (ARM).
+- CPU power: the package RAPL counter (Intel and AMD through `powercap`), with
+  `amd_energy` as fallback. On systems that restrict the energy counter to
+  root this row shows `–`.
+- GPU data from the kernel drivers (`amdgpu`, `i915`/`xe`, `nouveau`) and, for
+  NVIDIA, from `nvidia-smi` (used only while the GPU is awake, so it does not
+  keep it powered).
+- Fans from whatever `hwmon` driver the vendor ships (`legion_hwmon`, Dell,
+  HP, ASUS, MSI, Framework EC drivers, …); a missing sensor simply shows `–`.
+
+No root is needed to read temperatures, clocks or fans. iGPU/dGPU utilization
+comes from `gpu_busy_percent` on AMD; on Intel it is approximated from RC6
+residency (how much the GPU was *not* in deep sleep), not an exact render
+utilization.
+
+## Install
+
+Copy the folder to your plugins directory and add it to the bar:
 
 ```bash
-omarchy plugin add https://github.com/luciomerlo/omarchy-hwstats --enable
+cp -r luciomerlo.hwstats ~/.config/omarchy/plugins/
+omarchy bar put luciomerlo.hwstats --section right
 ```
 
-Or manually copy the folder to `~/.config/omarchy/plugins/luciomerlo.hwstats/` and enable it from the Omarchy menu (`omarchy plugin enable luciomerlo.hwstats`).
+## Settings
 
-## Configuration
+Set them in the widget's entry in `shell.json` (or through your bar settings
+UI):
 
-Optional settings on the widget entry in `~/.config/omarchy/shell.json`:
+| Setting    | Default | Meaning                                              |
+| ---------- | ------- | ---------------------------------------------------- |
+| `interval` | `2`     | Seconds between samples.                             |
+| `maxRpm`   | auto    | Fan maximum RPM, when the firmware does not report one. |
 
-```json
-{ "id": "luciomerlo.hwstats", "interval": 2, "maxRpm": 4400 }
-```
+## Notes
 
-- `interval` – refresh interval in seconds (default `2`).
-- `maxRpm` – maximum fan RPM shown in the popup. When set it always wins and is displayed as-is. When unset, the value reported by hwmon is used, and `Unknown` is shown if that value is missing, zero or a placeholder.
-
-Some drivers report a placeholder instead of a real maximum: Lenovo `legion_hwmon`, for example, returns `10000` when the firmware does not expose the fan maximum for the current power mode (it is the driver's built-in fallback). Values like that are discarded rather than shown as a real limit, so set `maxRpm` if you want a concrete number on such machines.
-
-## Dependencies
-
-Nothing beyond a standard Omarchy install (`bash`, Qt/Quickshell). Optional: the NVIDIA driver for dGPU stats, `lm_sensors` for CPU temperature, and LenovoLegionLinux for fan speed.
-
-## Removal
-
-```bash
-omarchy plugin remove luciomerlo.hwstats
-```
+- The popup shows one integrated and one discrete GPU (the first of each on
+  machines with more than one).
+- Strings are translated through `i18n/` (English and Spanish shipped).
 
 ## License
 
-MIT – see [LICENSE](LICENSE).
+MIT
